@@ -50,7 +50,7 @@ def test_defaults_when_unset(monkeypatch):
     assert envs.MX_PLUGIN_DIR == "/opt/modelexpress/plugins"
     assert envs.MX_LOAD_PLUGIN is None
     assert envs.MX_LOAD_PLUGIN_BEFORE == "server-cache"
-    assert envs.MX_INSTANT_TENSOR is True
+    assert envs.MX_INSTANT_TENSOR is False
     assert envs.VLLM_ATTENTION_BACKEND == "auto"
     assert envs.SGLANG_CACHE_DIR is None
     assert envs.VLLM_FLASHINFER_AUTOTUNE_CACHE_DIR is None

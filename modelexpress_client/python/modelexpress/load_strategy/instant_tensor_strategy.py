@@ -34,15 +34,15 @@ def _has_object_store_model_uri() -> bool:
 class InstantTensorStrategy(WeightsIteratorLoadStrategy):
     """Load weights from local safetensors via the instanttensor library.
 
-    Runs right after the RDMA (P2P) strategy: when no peer source is serving,
-    InstantTensor is the fastest local-disk path before falling back to
-    ModelStreamer, GDS, or the default loader. Unlike ModelStreamer it needs no
-    streaming URI; the engine resolves the model's own weight files.
+    Opt-in through ``MX_INSTANT_TENSOR=1``; by default ModelStreamer loads the
+    model's local safetensors instead. When enabled it runs ahead of
+    ModelStreamer, GDS, and the default loader, and the engine resolves the
+    model's own weight files.
 
-    Enabled by default and gated by ``MX_INSTANT_TENSOR``. An object-store
-    ``MX_MODEL_URI`` skips this strategy so ModelStreamer handles the remote
-    source directly. InstantTensor also requires the ``instanttensor`` package,
-    a CUDA-like device, and an engine adapter that implements its iterator.
+    An object-store ``MX_MODEL_URI`` skips this strategy so ModelStreamer
+    handles the remote source directly. InstantTensor also requires the
+    ``instanttensor`` package, a CUDA-like device, and an engine adapter that
+    implements its iterator.
     """
 
     name = "instant_tensor"

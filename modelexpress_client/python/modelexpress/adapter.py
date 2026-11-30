@@ -186,6 +186,15 @@ class EngineAdapter:
         """Return whether this engine is running on a CUDA-like platform."""
         return False
 
+    def streams_local_checkpoint_by_default(self) -> bool:
+        """Return whether ModelStreamer loads the model's own checkpoint.
+
+        When true, the inference chain streams the engine's resolved weights
+        without MX_MODEL_URI, unless MX_INSTANT_TENSOR hands that load to
+        InstantTensor.
+        """
+        return False
+
     def requires_exact_tensor_catalog(self) -> bool:
         """Return whether RDMA must cover every source and target tensor."""
         return False

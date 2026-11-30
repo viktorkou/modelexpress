@@ -477,6 +477,9 @@ class VllmAdapter(EngineAdapter):
 
         return bool(current_platform.is_cuda_alike())
 
+    def streams_local_checkpoint_by_default(self) -> bool:
+        return self.is_cuda_alike()
+
     def all_gather_state(self, state) -> tuple[object, ...]:
         """Gather rank-local state through vLLM's CPU process group."""
         from vllm.distributed import get_world_group

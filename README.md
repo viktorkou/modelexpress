@@ -51,7 +51,7 @@ At startup, ModelExpress probes the capabilities available in the environment an
 
 1. **Serving peer → GPU** — Transfer post-processed weights directly from a compatible replica over NIXL P2P RDMA. Each new replica then joins the source pool, turning scale-out into GPU-to-GPU fan-out.
 2. **Server cache → runtime** — In no-shared-storage mode, fetch the snapshot through the ModelExpress server and hand it to the runtime's native loader.
-3. **Local safetensors → GPU** — Use InstantTensor when its package, CUDA-like device, and runtime adapter capability are available.
+3. **Local safetensors → GPU with InstantTensor** — Opt in with `MX_INSTANT_TENSOR=1` when its package, CUDA-like device, and runtime adapter capability are available.
 4. **Remote or local storage → GPU with ModelStreamer** — Fetch safetensor ranges concurrently through a bounded CPU staging buffer while overlapping reads with GPU placement.
 5. **Local storage → GPU with GDS** — Use GPUDirect Storage when the platform and runtime adapter support it.
 6. **Default loader** — Fall back to the inference engine's native path.
@@ -234,7 +234,7 @@ docker compose -f docker/docker-compose.yml up --build
 | `REDIS_URL` | (required for `redis`) | Redis connection URL. Alternatively set `MX_REDIS_HOST` + `MX_REDIS_PORT`. No localhost fallback. |
 | `MX_SERVER_ADDRESS` | `localhost:8001` | Client-side gRPC server address (P2P). Recommended. |
 | `MODEL_EXPRESS_URL` | `localhost:8001` | Deprecated in favor of `MX_SERVER_ADDRESS`. Still read by all client paths and still takes precedence when both are set, because the TRT-LLM live-transfer integration reads only this name. It is removed once that path reads `MX_SERVER_ADDRESS`; until then set both to the same value. |
-| `MX_MODEL_URI` | (unset) | Enable ModelStreamer for an object-store URI or absolute local path. |
+| `MX_MODEL_URI` | (unset) | Enable ModelStreamer for an object-store URI or absolute local path. When unset, vLLM on CUDA streams the model's own checkpoint with ModelStreamer. |
 | `MX_MS_DISTRIBUTED` | `1` | Divide ModelStreamer reads across tensor-parallel ranks when TP > 1. On by default; set to `0` to disable. |
 | `MX_POOL_REG` | `1` (`0` with `MX_VMM_ARENA=1`) | Register each underlying CUDA allocation once instead of registering every tensor. |
 | `MX_VMM_ARENA` | `0` | Load into a CUDA VMM arena and register the used range once; alternative to `MX_POOL_REG`. |

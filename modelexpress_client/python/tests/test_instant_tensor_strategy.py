@@ -97,12 +97,12 @@ def _make_strategy():
 
 
 class TestInstantTensorIsAvailable:
-    def test_available_by_default(self):
+    def test_unavailable_by_default(self):
         ctx = _make_load_context()
         strategy = _make_strategy()
         with patch.dict("os.environ", {}, clear=True):
             with patch("importlib.util.find_spec", return_value=MagicMock()):
-                assert strategy.is_available(ctx) is True
+                assert strategy.is_available(ctx) is False
 
     def test_available_when_explicitly_enabled(self):
         ctx = _make_load_context()
