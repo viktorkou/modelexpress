@@ -533,8 +533,8 @@ The `MxModelLoader` (`--load-format modelexpress`; `mx` alias) filters and evalu
 
 1. **RDMA** -- If `ListSources` returns READY instances with matching rank, and the per-candidate metadata fetch confirms a compatible accelerator, receive weights from a serving peer.
 2. **Server cache** -- When no-shared-storage mode is enabled and the worker has a server address, stream the model's weight files into the resolved local snapshot and use the engine's native loader.
-3. **InstantTensor** -- When enabled with `MX_INSTANT_TENSOR=1` and supported by the installed package, device, and runtime adapter, load local safetensors through InstantTensor.
-4. **ModelStreamer** -- If `runai_model_streamer` is installed and either `MX_MODEL_URI` is set or vLLM is loading its own checkpoint on CUDA, pipeline safetensor reads from S3, GCS, Azure Blob Storage, or a local path through a bounded CPU staging buffer into the engine.
+3. **InstantTensor** -- When enabled and supported by the installed package, device, and runtime adapter, load local safetensors through InstantTensor.
+4. **ModelStreamer** -- If `MX_MODEL_URI` is set and `runai_model_streamer` is installed, pipeline safetensor reads from S3, GCS, Azure Blob Storage, or a local path through a bounded CPU staging buffer into the engine.
 5. **GDS** -- If no higher-priority path succeeds and GPUDirect Storage is available, load directly from local storage to GPU.
 6. **Native loader** -- Use the inference engine's native path as the final fallback.
 

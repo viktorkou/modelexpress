@@ -102,8 +102,8 @@ ModelExpress does not let callers define an arbitrary order. LoadStrategyChain c
 
 1. rdma: P2P from a compatible serving peer.
 2. server-cache: server-backed weight snapshot for no-shared-storage deployments.
-3. instant_tensor: local safetensor loading when MX_INSTANT_TENSOR=1 and the package, CUDA-like device, and adapter capability are available.
-4. model_streamer: ModelStreamer when the adapter/package support it and either MX_MODEL_URI is set or, on vLLM with a CUDA-like device and InstantTensor not enabled, for the model's own checkpoint.
+3. instant_tensor: local safetensor loading when the package, CUDA-like device, and adapter capability are available.
+4. model_streamer: ModelStreamer when MX_MODEL_URI is set and the adapter/package support it.
 5. gds: GPUDirect Storage when the accelerator and adapter support it.
 6. default: the engine's native loader.
 
@@ -117,9 +117,9 @@ An eligible strategy can still fail and allow the next strategy to run. If a str
 | MX_SERVER_ADDRESS | unset | Preferred client address; the Python client falls back to localhost:8001 when neither address is set |
 | MODEL_EXPRESS_NO_SHARED_STORAGE | false | Enables server-backed repository-file and weight fetching when an address is configured |
 | MX_P2P_METADATA | 1 | Enables on-demand P2P metadata exchange; set 0 for full metadata through a central coordinator |
-| MX_MODEL_URI | unset | Enables ModelStreamer for s3://, gs://, az://, or absolute local paths; object-store URIs also make InstantTensor ineligible. When unset, vLLM on a CUDA-like device streams the model's own checkpoint |
+| MX_MODEL_URI | unset | Enables ModelStreamer for s3://, gs://, az://, or absolute local paths; setting it also makes InstantTensor ineligible |
 | MX_MS_DISTRIBUTED | 1 | Distributes ModelStreamer reads across CUDA TP ranks when TP > 1 |
-| MX_INSTANT_TENSOR | 0 | Set to 1 to enable the InstantTensor eligibility gate when `MX_MODEL_URI` is not an object-store URI; it then loads local safetensors in place of ModelStreamer |
+| MX_INSTANT_TENSOR | 1 | Enables the InstantTensor eligibility gate when `MX_MODEL_URI` is unset |
 | MX_DISABLE_PATCHES | false | Disables ModelExpress runtime compatibility patches |
 | MODEL_EXPRESS_LOG_LEVEL | runtime-dependent | Use DEBUG to inspect Eligible loaders and Trying strategy |
 

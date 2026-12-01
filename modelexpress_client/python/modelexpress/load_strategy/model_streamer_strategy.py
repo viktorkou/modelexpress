@@ -41,26 +41,12 @@ class ModelStreamerStrategy(WeightsIteratorLoadStrategy):
     Activated by setting MX_MODEL_URI, which is also the preferred streaming
     URI, except for independent drafts which use their own checkpoint.
     Engine adapters provide the concrete ModelStreamer iterator.
-
-    With ``stream_local_checkpoint`` the strategy also runs without
-    MX_MODEL_URI and streams the model's own checkpoint, on engines whose
-    adapter opts in and while MX_INSTANT_TENSOR leaves that load to it.
     """
 
     name = "model_streamer"
     requires = WeightsIteratorLoadStrategy.requires + (
         EngineAdapter.build_model_streamer_weight_iter,
     )
-
-    def __init__(self, *, stream_local_checkpoint: bool = False) -> None:
-        self._stream_local_checkpoint = stream_local_checkpoint
-
-    def _streams_local_checkpoint(self, ctx: LoadContext) -> bool:
-        return (
-            self._stream_local_checkpoint
-            and not envs.MX_INSTANT_TENSOR
-            and ctx.adapter.streams_local_checkpoint_by_default()
-        )
 
     def supports_explicit_uri(self, ctx: LoadContext) -> bool:
         """Return whether this engine can stream a caller-supplied URI."""
@@ -76,18 +62,13 @@ class ModelStreamerStrategy(WeightsIteratorLoadStrategy):
     def is_available(self, ctx: LoadContext) -> bool:
         if not self.supports_explicit_uri(ctx):
             return False
-        if envs.MX_MODEL_URI:
-            return True
-        if self._streams_local_checkpoint(ctx):
+        model_uri = envs.MX_MODEL_URI or ""
+        if not model_uri:
             logger.info(
-                f"[Worker {ctx.global_rank}] MX_MODEL_URI not set, model streamer "
-                "will load the model's own checkpoint"
+                f"[Worker {ctx.global_rank}] MX_MODEL_URI not set, skipping model streamer"
             )
-            return True
-        logger.info(
-            f"[Worker {ctx.global_rank}] MX_MODEL_URI not set, skipping model streamer"
-        )
-        return False
+            return False
+        return True
 
     def load(self, result: LoadResult, ctx: LoadContext) -> LoadResult:
         model_uri = _resolve_model_uri(ctx)

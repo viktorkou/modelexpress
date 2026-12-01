@@ -11,7 +11,7 @@ Start with the worker's loader decision, then check the dependency used by that 
 |---|---|
 | P2P is not attempted | `Eligible loaders` in the worker log |
 | P2P times out or falls back | Source identity, source readiness, and NIXL/UCX logs |
-| ModelStreamer is absent | The `runai_model_streamer` package, and `MX_MODEL_URI` unless vLLM is loading its own checkpoint on CUDA with InstantTensor not enabled |
+| ModelStreamer is absent | `MX_MODEL_URI` and the `runai_model_streamer` package |
 | S3 loading fails | URI, region, credentials, and object layout inside the worker |
 | Offline worker cannot resolve the model | Model configuration, tokenizer, and other non-weight files |
 | Server does not start | `MX_METADATA_BACKEND` and its required connection settings |

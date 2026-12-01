@@ -344,11 +344,11 @@ environment_variables: dict[str, Callable[[], Any]] = {
         os.environ.get("MX_MS_DISTRIBUTED", "1").lower() in ("1", "true")
     ),
     # ── InstantTensor loader ───────────────────────────────────────────────
-    # Off by default: ModelStreamer loads the model's local safetensors on
-    # engines that support it. Set MX_INSTANT_TENSOR=1 to load them with
-    # InstantTensor instead, which still needs its package and a CUDA device.
+    # Enabled by default; the strategy is still gated on the instanttensor
+    # package and a CUDA device, so opting out is only needed to force a
+    # different local-load path. Set MX_INSTANT_TENSOR=0 to disable.
     "MX_INSTANT_TENSOR": lambda: (
-        os.environ.get("MX_INSTANT_TENSOR", "0").lower() in ("1", "true")
+        os.environ.get("MX_INSTANT_TENSOR", "1").lower() in ("1", "true")
     ),
     # ── TRT-LLM live transfer ──────────────────────────────────────────────
     "MX_SOURCE_QUERY_TIMEOUT": lambda: _env_int("MX_SOURCE_QUERY_TIMEOUT", 3600),

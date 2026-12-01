@@ -97,12 +97,12 @@ def _make_strategy():
 
 
 class TestInstantTensorIsAvailable:
-    def test_unavailable_by_default(self):
+    def test_available_by_default(self):
         ctx = _make_load_context()
         strategy = _make_strategy()
         with patch.dict("os.environ", {}, clear=True):
             with patch("importlib.util.find_spec", return_value=MagicMock()):
-                assert strategy.is_available(ctx) is False
+                assert strategy.is_available(ctx) is True
 
     def test_available_when_explicitly_enabled(self):
         ctx = _make_load_context()
@@ -118,9 +118,11 @@ class TestInstantTensorIsAvailable:
             "gs://bucket/model",
             "az://container/model",
             "  S3://bucket/model  ",
+            "/models/org/model",
+            "org/model",
         ],
     )
-    def test_unavailable_for_object_store_model_uri(self, model_uri):
+    def test_unavailable_when_model_uri_is_set(self, model_uri):
         ctx = _make_load_context()
         strategy = _make_strategy()
         with patch.dict(
@@ -131,14 +133,8 @@ class TestInstantTensorIsAvailable:
             with patch("importlib.util.find_spec", return_value=MagicMock()):
                 assert strategy.is_available(ctx) is False
 
-    @pytest.mark.parametrize(
-        "model_uri",
-        [
-            "/models/org/model",
-            "org/model",
-        ],
-    )
-    def test_available_for_non_object_store_model_uri(self, model_uri):
+    @pytest.mark.parametrize("model_uri", ["", "   "])
+    def test_available_when_model_uri_is_blank(self, model_uri):
         ctx = _make_load_context()
         strategy = _make_strategy()
         with patch.dict(

@@ -42,7 +42,7 @@ ModelExpress uses a fixed strategy order: P2P, server cache, InstantTensor, Mode
 | Use decentralized source discovery | `MX_METADATA_BACKEND=k8s-service` |
 | Fetch repository files through the server | `MODEL_EXPRESS_NO_SHARED_STORAGE=1` plus a server address |
 | Stream from storage | `MX_MODEL_URI` |
-| Load local safetensors with InstantTensor instead of ModelStreamer | `MX_INSTANT_TENSOR=1` |
+| Disable InstantTensor | `MX_INSTANT_TENSOR=0` |
 | Inspect the decision | `MODEL_EXPRESS_LOG_LEVEL=DEBUG` |
 
 Eligibility also depends on the runtime adapter, installed packages, device, model format, and metadata reachability. See [Configuration](../CONFIGURATION.md#loading-strategy-selection) for defaults and [Troubleshooting](../TROUBLESHOOTING.md#loader-selection) for the relevant log messages.

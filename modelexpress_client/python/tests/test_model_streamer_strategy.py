@@ -44,11 +44,6 @@ class _FakeAdapter(EngineAdapter):
         return iter(())
 
 
-class _LocalStreamingAdapter(_FakeAdapter):
-    def streams_local_checkpoint_by_default(self) -> bool:
-        return self.is_cuda_alike()
-
-
 def _make_load_context(**overrides):
     """Return a LoadContext with mocked dependencies."""
     from modelexpress.load_strategy import LoadContext
@@ -131,87 +126,6 @@ class TestModelStreamerIsAvailable:
         with patch.dict("os.environ", {"MX_MODEL_URI": "s3://bucket/model"}):
             with patch("importlib.util.find_spec", return_value=None):
                 assert strategy.is_available(ctx) is False
-
-
-class TestModelStreamerLocalCheckpoint:
-    """Without MX_MODEL_URI the inference chain streams the model's own checkpoint."""
-
-    def _make_strategy(self, **kwargs):
-        from modelexpress.load_strategy.model_streamer_strategy import ModelStreamerStrategy
-        return ModelStreamerStrategy(**kwargs)
-
-    def _is_available(self, strategy, ctx, env=None):
-        with patch.dict("os.environ", env or {}, clear=True):
-            with patch("importlib.util.find_spec", return_value=MagicMock()):
-                return strategy.is_available(ctx)
-
-    def test_available_without_uri_when_adapter_opts_in(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        assert self._is_available(strategy, ctx) is True
-
-    def test_unavailable_without_uri_when_adapter_does_not_opt_in(self):
-        ctx = _make_load_context()
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        assert self._is_available(strategy, ctx) is False
-
-    def test_unavailable_without_uri_off_cuda(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter(is_cuda_alike=False))
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        assert self._is_available(strategy, ctx) is False
-
-    def test_unavailable_without_uri_when_instant_tensor_enabled(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        assert self._is_available(strategy, ctx, {"MX_INSTANT_TENSOR": "1"}) is False
-
-    def test_unavailable_without_uri_unless_requested(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        assert self._is_available(self._make_strategy(), ctx) is False
-
-    def test_unavailable_without_package(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        with patch.dict("os.environ", {}, clear=True):
-            with patch("importlib.util.find_spec", return_value=None):
-                assert strategy.is_available(ctx) is False
-
-    def test_model_uri_still_enables_streaming_with_instant_tensor(self):
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        env = {"MX_INSTANT_TENSOR": "1", "MX_MODEL_URI": "s3://bucket/model"}
-        assert self._is_available(strategy, ctx, env) is True
-
-    def test_loads_the_models_own_checkpoint(self):
-        model_config = MagicMock()
-        model_config.model_weights = None
-        model_config.model = "/models/org/model"
-        adapter = _LocalStreamingAdapter()
-        adapter.build_model_streamer_weight_iter = MagicMock(return_value=iter(()))
-        ctx = _make_load_context(model_config=model_config, adapter=adapter)
-        strategy = self._make_strategy(stream_local_checkpoint=True)
-        model = MagicMock()
-        model.load_weights.side_effect = list
-        with patch.dict("os.environ", {}, clear=True):
-            strategy.load(model, ctx)
-        assert adapter.build_model_streamer_weight_iter.call_args.args == (
-            "/models/org/model",
-        )
-
-    def test_inference_chain_requests_local_streaming(self):
-        from modelexpress.load_strategy import LoadStrategyChain
-
-        ctx = _make_load_context(adapter=_LocalStreamingAdapter())
-        with patch(
-            "modelexpress.load_strategy.execute_load_strategies"
-        ) as execute, patch.dict("os.environ", {}, clear=True):
-            LoadStrategyChain.run(MagicMock(), ctx)
-        streamer = next(
-            s for s in execute.call_args.args[2] if s.name == "model_streamer"
-        )
-        with patch.dict("os.environ", {}, clear=True):
-            with patch("importlib.util.find_spec", return_value=MagicMock()):
-                assert streamer.is_available(ctx) is True
 
 
 # ---------------------------------------------------------------------------

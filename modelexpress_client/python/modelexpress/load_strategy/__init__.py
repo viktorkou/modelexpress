@@ -87,7 +87,7 @@ class LoadStrategyChain:
             RdmaStrategy(),
             ServerCacheStrategy(),
             InstantTensorStrategy(),
-            ModelStreamerStrategy(stream_local_checkpoint=True),
+            ModelStreamerStrategy(),
             GdsStrategy(),
             DefaultStrategy(),
         ]
